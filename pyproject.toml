@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "beetle-data"
 version = "0.1.0"
-description = "Minimal, reproducible bilingual data-preparation pipeline for small language models."
+description = "Bilingual data-preparation pipeline (stream, decontaminate, score, tokenize, pretokenize) for small language models, with a minimal reproducible offline path."
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "Apache-2.0" }
@@ -20,15 +20,42 @@ classifiers = [
     "Intended Audience :: Science/Research",
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
 ]
+# Core dependencies for the full streaming / decontamination / tokenization
+# pipeline. These install cleanly on CPU (Linux/macOS) with no GPU required.
 dependencies = [
+    "datasets>=2.18.0",
     "tokenizers>=0.15.0",
+    "transformers>=4.40.0",
+    "huggingface_hub>=0.23.0",
     "pyarrow>=14.0.0",
     "numpy>=1.24",
-    "pyyaml>=6.0",
+    "pandas>=2.0",
     "tqdm>=4.66.0",
+    "ftfy>=6.1",
+    "langdetect>=1.0.9",
+    "langid>=1.1.6",
+    "scikit-learn>=1.3",
+    "sentencepiece>=0.1.99",
+    "protobuf>=4.25",
+    "tiktoken>=0.6.0",
+    "aiohttp>=3.9.0",
+    "fsspec>=2024.2.0",
+    "psutil>=5.9.0",
+    "pyyaml>=6.0",
 ]
 
 [project.optional-dependencies]
+# BeetleStream v2 curriculum mode (Stages A-D): teacher annotation with vLLM,
+# GPU k-means with FAISS, readability scoring, embeddings, multi-GPU training.
+# These pull the heavy torch / GPU stack and are only needed at real scale.
+curriculum = [
+    "torch>=2.0",
+    "accelerate>=0.30.0",
+    "sentence-transformers>=2.2",
+    "vllm>=0.4.0",
+    "faiss-gpu>=1.7.4",
+    "textstat>=0.7.3",
+]
 dev = [
     "pytest>=7.0",
 ]

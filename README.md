@@ -1,8 +1,9 @@
 # beetle-data
 
-A minimal, pip-installable, reproducible bilingual **data-preparation pipeline** for small language models. It builds a bilingual (L1 + English) corpus, trains a BPE tokenizer, pretokenizes text into fixed-length Arrow shards, and reports statistics — the same four core steps used to prepare BeetleLM pretraining data, reduced to a form that runs offline on CPU in seconds against a tiny bundled corpus.
+A bilingual **data-preparation pipeline** for small language models: stream raw multilingual corpora (FineWeb-Edu / FineWeb-2 / CulturaX), decontaminate against evaluation benchmarks, score and filter, train BPE tokenizers, and pretokenize into Arrow/Parquet shards ready for training. It ships the full production code **and** a minimal, offline, reproducible path so you can install it and run the whole flow end to end on a tiny bundled corpus in seconds — then scale the same steps up to billions of tokens.
 
-The point is a complete, honest, end-to-end pipeline you can install and run in one command, then change one variable and produce your own artifact. Scale it up by pointing the same steps at real streamed corpora.
+- **Full pipeline** (`pipeline/`, `tok/`, `scripts/`, top-level scripts): streams and pretokenizes real corpora at scale, with static mode (3-stage: index → stream+decontaminate → pretokenize) and BeetleStream v2 curriculum mode (Stages A–D: teacher annotation, quality scoring, topic clustering, difficulty grading). Needs network + HF access, and GPUs for curriculum mode.
+- **Reproducible toy path** (`beetle_data` package + `beetle-data` CLI): the same four core steps — build corpus → train tokenizer → pretokenize → stats — on a bundled synthetic corpus, CPU-only, zero downloads. Start here.
 
 ## Install
 
@@ -15,10 +16,11 @@ or from source:
 ```bash
 git clone https://github.com/BeetleLM/beetle-data
 cd beetle-data
-pip install -e .
+pip install -e .                 # core pipeline (CPU, no GPU needed)
+pip install -e .[curriculum]     # + BeetleStream v2 GPU stack (torch, vLLM, FAISS)
 ```
 
-Runtime dependencies are deliberately small: `tokenizers`, `pyarrow`, `numpy`, `pyyaml`, `tqdm`.
+The core install (datasets, tokenizers, transformers, pyarrow, scikit-learn, …) is CPU-only and needs no GPU. The heavy curriculum-mode dependencies (torch, vLLM, faiss-gpu, …) are an opt-in extra so the base install stays reliable.
 
 ## Quickstart (one command)
 
@@ -87,27 +89,58 @@ print(stats["total_tokens"], stats["num_blocks"])
 
 See `notebooks/quickstart.ipynb` for the full walkthrough including inspecting and decoding the tokenized output.
 
+## The full pipeline (real scale)
+
+The production code streams raw corpora from Hugging Face and pretokenizes at billion-token scale. It is run as scripts (set `HF_TOKEN` in your environment first — no credentials are stored in the repo). Configure token budgets and datasets in `pipeline/config.py`, then:
+
+```bash
+# Static mode (3 stages): benchmark index -> stream + 13-gram decontaminate -> pretokenize
+python pipeline/run_pipeline.py                 # orchestrates the full static pipeline
+bash   scripts/launch_full_pipeline.sh          # cluster launcher variant
+
+# Tokenizers: train a bilingual/monolingual BPE tokenizer and push to the Hub
+python tok/mono-train-tok.py
+python hf_bilingual_tok.py
+
+# Standalone streaming + pretokenization
+python pretokenize.py --lang_l1 es
+python culturax-fineweb.py
+```
+
+Key modules:
+
+- `pipeline/benchmark_index.py`, `pipeline/decontaminate_stream.py` — 13-gram benchmark-contamination removal across 19 benchmarks (BLiMP, FLORES-200, XNLI, UD, …).
+- `pipeline/heuristic_filters.py`, `pipeline/feature_transform.py`, `pipeline/score_and_index.py`, `pipeline/student_model.py`, `pipeline/teacher_annotate.py` — quality scoring and BeetleStream v2 curriculum stages.
+- `pipeline/pretokenize_arrow.py`, `pipeline/pretokenize_streaming.py`, `pipeline/pretokenize_babybabel.py` — pretokenization into Arrow/Parquet shards.
+- `tok/*.py` — per-language and multilingual tokenizer trainers.
+- `data/`, `stream/` — decontamination and streaming helpers; `scripts/` — cluster launchers and verification utilities.
+- `configs/fineweb_*.yaml`, `configs/beetlestream_curriculum.yaml` — real experiment configs.
+
+Curriculum mode (Stages A–D) needs the GPU stack from `pip install -e .[curriculum]` (torch, vLLM, faiss-gpu).
+
 ## Compute requirements
 
-CPU only. The toy pipeline trains the tokenizer and writes all shards in a couple of seconds and a few MB of RAM — no GPU, no network. Scaling to real corpora (streaming FineWeb / CulturaX, billions of tokens) is where you would add multiprocessing, sharded uploads, and more memory; the code here is the small, correct core of that.
+- **Toy path:** CPU only, a couple of seconds, a few MB of RAM — no GPU, no network.
+- **Full static pipeline:** CPU + network (HF streaming); memory scales with the token budget and shard size set in `pipeline/config.py`.
+- **Curriculum mode:** GPU(s) for teacher annotation (vLLM) and FAISS k-means clustering.
 
 ## Project layout
 
 ```
 beetle-data/
-├── src/beetle_data/
-│   ├── config.py         # PipelineConfig dataclass (+ YAML loading)
-│   ├── corpus.py         # bundled bilingual corpus + interleaving
-│   ├── tokenizer.py      # BPE tokenizer training / loading
-│   ├── pretokenize.py    # pack encoded text into Arrow shards + stats
-│   ├── stats.py          # corpus / shard statistics
-│   ├── cli.py            # command-line interface
-│   └── data/toy/         # tiny synthetic es/en corpus (bundled)
-├── configs/              # example YAML configs
-├── baselines/toy_stats.json  # expected stats for the default run
-├── tests/                # fast CPU smoke tests
+├── src/beetle_data/          # installable package: the reproducible toy CLI/API
+│   ├── config.py  corpus.py  tokenizer.py  pretokenize.py  stats.py  cli.py
+│   └── data/toy/             # tiny synthetic es/en corpus (bundled)
+├── pipeline/                 # full production pipeline (static + curriculum stages)
+├── tok/                      # tokenizer training scripts (per-language & multilingual)
+├── scripts/                  # cluster launchers, preflight & verification utilities
+├── data/  stream/            # decontamination & streaming helpers
+├── configs/                  # experiment configs (fineweb_*, beetlestream_*) + toy configs
+├── culturax-fineweb.py  hf_bilingual_tok.py  pretokenize.py  stream_strict_small.py
+├── baselines/toy_stats.json  # expected stats for the default toy run
+├── tests/                    # fast CPU smoke tests
 ├── notebooks/quickstart.ipynb
-└── ci/ci.yml             # GitHub Actions workflow (see ci/README.md to enable)
+└── ci/ci.yml                 # GitHub Actions workflow (see ci/README.md to enable)
 ```
 
 ## Development

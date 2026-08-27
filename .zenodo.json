@@ -1,6 +1,6 @@
 {
-  "title": "beetle-data: a minimal, reproducible bilingual data-preparation pipeline",
-  "description": "A minimal, pip-installable, offline-reproducible version of the BeetleLM data-preparation pipeline: build a bilingual corpus, train a BPE tokenizer, pretokenize into fixed-length Arrow shards, and report statistics.",
+  "title": "beetle-data: a bilingual data-preparation pipeline for small language models",
+  "description": "The BeetleLM data-preparation pipeline: stream multilingual corpora, decontaminate against evaluation benchmarks, score and filter, train BPE tokenizers, and pretokenize into Arrow shards. Ships the full production code alongside a minimal, pip-installable, offline-reproducible toy path.",
   "upload_type": "software",
   "license": "Apache-2.0",
   "access_right": "open",

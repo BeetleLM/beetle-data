@@ -1,8 +1,47 @@
-# Runtime dependencies for the beetle-data toy pipeline.
-# The full package is installed with `pip install -e .`; this file mirrors the
-# minimal runtime deps declared in pyproject.toml for convenience.
-tokenizers>=0.15.0
+# Core runtime dependencies for the beetle-data pipeline.
+# Mirrors the [project.dependencies] in pyproject.toml. Install the package with
+# `pip install -e .` (preferred) or these with `pip install -r requirements.txt`.
+# All of these install on CPU (Linux/macOS) with no GPU required.
+
+# --- Core data processing & streaming ---
+datasets>=2.18.0
 pyarrow>=14.0.0
 numpy>=1.24
-pyyaml>=6.0
+pandas>=2.0
 tqdm>=4.66.0
+ftfy>=6.1
+
+# --- Language detection ---
+langdetect>=1.0.9
+langid>=1.1.6
+
+# --- ML / feature transforms (trained quality regressor) ---
+scikit-learn>=1.3
+
+# --- Tokenization & model handling ---
+transformers>=4.40.0
+tokenizers>=0.15.0
+sentencepiece>=0.1.99
+protobuf>=4.25
+tiktoken>=0.6.0
+
+# --- Hugging Face Hub & utilities ---
+huggingface_hub>=0.23.0
+
+# --- Async + filesystem (used by datasets streaming) ---
+aiohttp>=3.9.0
+fsspec>=2024.2.0
+psutil>=5.9.0
+pyyaml>=6.0
+
+# =====================================================
+# Curriculum mode (BeetleStream v2, Stages A-D) — heavy GPU stack.
+# Install with `pip install -e .[curriculum]`. Not required for the core
+# pipeline or the reproducible toy path.
+# =====================================================
+# torch>=2.0
+# accelerate>=0.30.0
+# sentence-transformers>=2.2
+# vllm>=0.4.0                 # teacher annotation (Stage A)
+# faiss-gpu>=1.7.4            # GPU k-means clustering (Stage D)
+# textstat>=0.7.3            # Flesch-Kincaid readability
