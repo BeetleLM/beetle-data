@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "beetle-data: a minimal, reproducible bilingual data-preparation pipeline"
+abstract: >-
+  beetle-data is a minimal, pip-installable, offline-reproducible version of the
+  BeetleLM data-preparation pipeline: build a bilingual corpus, train a BPE
+  tokenizer, pretokenize into fixed-length Arrow shards, and report statistics.
+type: software
+authors:
+  - family-names: Salhan
+    given-names: Suchir
+version: 0.1.0
+license: Apache-2.0
+repository-code: "https://github.com/BeetleLM/beetle-data"
+url: "https://github.com/BeetleLM/beetle-data"
+keywords:
+  - nlp
+  - tokenizer
+  - bpe
+  - pretraining
+  - bilingual
+  - small language models

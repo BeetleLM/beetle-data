@@ -1,0 +1,14 @@
+{
+  "_comment": "Expected stats from `beetle-data run` on the bundled toy corpus with the default config (es-en, vocab_size=8000, seq_len=128). Deterministic: BPE training on the fixed corpus reproduces these exactly. Diff your own run's beetle_out/stats.json against this to verify your install. Note vocab_size is 468, not 8000: the tiny toy corpus has fewer than 8000 learnable merges, so training stops early - this is expected at toy scale.",
+  "lang": "es-en",
+  "seq_len": 128,
+  "vocab_size": 468,
+  "l1_tokens": 4899,
+  "l2_tokens": 4722,
+  "total_tokens": 9621,
+  "l1_docs": 600,
+  "l2_docs": 600,
+  "num_blocks": 75,
+  "tokens_in_blocks": 9600,
+  "num_shards": 1
+}

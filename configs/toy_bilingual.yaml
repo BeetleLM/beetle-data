@@ -1,0 +1,15 @@
+# Toy bilingual pipeline config (Spanish + English).
+#
+# Runs entirely on the tiny synthetic corpus bundled with the package, on CPU,
+# in a couple of seconds. Change `l1`, `vocab_size`, or `l1_ratio` and re-run to
+# produce your own variant — see the README "Change a variable" section.
+config:
+  l1: es              # non-English ("L1") language: bundled options are es / en
+  l2: en              # English side
+  vocab_size: 8000    # BPE vocabulary size
+  min_frequency: 2
+  seq_len: 128        # tokens per packed block
+  shard_size: 200     # blocks per Arrow shard
+  l1_ratio: 0.5       # fraction of the token budget spent on L1
+  token_budget: 0     # 0 = consume the whole toy corpus
+  seed: 1234

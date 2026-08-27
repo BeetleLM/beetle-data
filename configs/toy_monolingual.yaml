@@ -1,0 +1,12 @@
+# Toy monolingual variant: English only, larger blocks.
+# Demonstrates changing the language mix (l1_ratio -> 0) and seq_len.
+config:
+  l1: en
+  l2: en
+  vocab_size: 6000
+  min_frequency: 2
+  seq_len: 64
+  shard_size: 200
+  l1_ratio: 1.0
+  token_budget: 0
+  seed: 1234

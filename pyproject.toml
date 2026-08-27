@@ -1,0 +1,48 @@
+[build-system]
+requires = ["setuptools>=64", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "beetle-data"
+version = "0.1.0"
+description = "Minimal, reproducible bilingual data-preparation pipeline for small language models."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+authors = [{ name = "Suchir Salhan" }]
+keywords = ["nlp", "tokenizer", "bpe", "pretraining", "bilingual", "data-pipeline"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "License :: OSI Approved :: Apache Software License",
+    "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+    "tokenizers>=0.15.0",
+    "pyarrow>=14.0.0",
+    "numpy>=1.24",
+    "pyyaml>=6.0",
+    "tqdm>=4.66.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/BeetleLM/beetle-data"
+Repository = "https://github.com/BeetleLM/beetle-data"
+Issues = "https://github.com/BeetleLM/beetle-data/issues"
+
+[project.scripts]
+beetle-data = "beetle_data.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+beetle_data = ["data/toy/*.txt"]

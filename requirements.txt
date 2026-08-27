@@ -1,0 +1,8 @@
+# Runtime dependencies for the beetle-data toy pipeline.
+# The full package is installed with `pip install -e .`; this file mirrors the
+# minimal runtime deps declared in pyproject.toml for convenience.
+tokenizers>=0.15.0
+pyarrow>=14.0.0
+numpy>=1.24
+pyyaml>=6.0
+tqdm>=4.66.0
