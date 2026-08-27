@@ -107,7 +107,7 @@ beetle-data/
 ├── baselines/toy_stats.json  # expected stats for the default run
 ├── tests/                # fast CPU smoke tests
 ├── notebooks/quickstart.ipynb
-└── .github/workflows/ci.yml
+└── ci/ci.yml             # GitHub Actions workflow (see ci/README.md to enable)
 ```
 
 ## Development
@@ -117,7 +117,7 @@ pip install -e .[dev]
 pytest -q
 ```
 
-CI runs the toy pipeline and the test suite on Python 3.10–3.12.
+A GitHub Actions workflow that runs the toy pipeline and the test suite on Python 3.10–3.12 is provided in [`ci/ci.yml`](ci/ci.yml); see [`ci/README.md`](ci/README.md) to activate it.
 
 ## Citation / DOI
 
