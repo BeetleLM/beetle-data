@@ -246,7 +246,7 @@ def _load_hf_tsv(bdef: BenchmarkDef) -> List[str]:
     """Load text strings from a TSV file hosted on HuggingFace.
 
     Downloads the TSV via huggingface_hub and reads the specified text columns.
-    Used for MECO-L2 (suchirsalhan/MECO, file: meco_l2_stims.tsv).
+    Used for MECO-L2 (BeetleLM/MECO, file: meco_l2_stims.tsv).
 
     Columns in the MECO TSV: itemid, wordnum, word, FullText, FullTextMarked
     FullText repeats for every word position in a passage → deduplicated.
@@ -368,7 +368,7 @@ def build_benchmark_index(
         log.info("Loading benchmark: %s (%s)", bdef.name, bdef.hf_id or bdef.local_path)
 
         if bdef.config_mode == "hf_tsv":
-            # TSV hosted on HuggingFace (e.g., suchirsalhan/MECO)
+            # TSV hosted on HuggingFace (e.g., BeetleLM/MECO)
             texts = _load_hf_tsv(bdef)
         elif bdef.config_mode == "local_tsv":
             # Legacy: local TSV file (requires --project-root)

@@ -295,7 +295,7 @@ BENCHMARK_DEFS: List[BenchmarkDef] = [
     # --- SLING (Chinese) ---
     BenchmarkDef(
         name="sling",
-        hf_id="suchirsalhan/SLING",
+        hf_id="BeetleLM/SLING",
         text_columns=["sentence_good", "sentence_bad"],
         split="train",
         config_mode="default",
@@ -306,7 +306,7 @@ BENCHMARK_DEFS: List[BenchmarkDef] = [
     # Handled via special loader in benchmark_index.py
     BenchmarkDef(
         name="climp",
-        hf_id="suchirsalhan/CLiMP",
+        hf_id="BeetleLM/CLiMP",
         text_columns=[],  # special handling: label-filtered column
         split="train",
         config_mode="climp_special",
@@ -339,12 +339,12 @@ BENCHMARK_DEFS: List[BenchmarkDef] = [
     ),
 
     # --- MECO-L2 (reading time stimuli, HuggingFace TSV) ---
-    # Dataset: https://huggingface.co/datasets/suchirsalhan/MECO
+    # Dataset: https://huggingface.co/datasets/BeetleLM/MECO
     # TSV columns: itemid, wordnum, word, FullText, FullTextMarked
     # FullText repeats per word position → deduplicated in _load_hf_tsv().
     BenchmarkDef(
         name="meco_l2",
-        hf_id="suchirsalhan/MECO",
+        hf_id="BeetleLM/MECO",
         text_columns=["FullText"],
         split="",
         config_mode="hf_tsv",
