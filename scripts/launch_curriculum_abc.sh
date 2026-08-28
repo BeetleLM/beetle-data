@@ -25,7 +25,7 @@
 #   bash scripts/launch_curriculum_abc.sh --teacher-model meta-llama/Meta-Llama-3-8B-Instruct
 #
 #   # Custom output directory (must match STEP 1)
-#   OUTPUT_DIR=/mnt/ssd-3/beetle-data bash scripts/launch_curriculum_abc.sh
+#   OUTPUT_DIR=./beetle-data-output bash scripts/launch_curriculum_abc.sh
 #
 # Environment:
 #   OUTPUT_DIR      Base output directory (default: pipeline_output)

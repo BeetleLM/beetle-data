@@ -17,7 +17,7 @@
 #   MAX_DOCS=5000 bash scripts/launch_held_out_babybabel.sh
 #
 #   # Custom output directory
-#   OUTPUT_DIR=/mnt/ssd-3/beetle-data bash scripts/launch_held_out_babybabel.sh
+#   OUTPUT_DIR=./beetle-data-output bash scripts/launch_held_out_babybabel.sh
 #
 # Output: pipeline_output/held_out_babybabel/{lang}/*.parquet
 #         pipeline_output/held_out_babybabel/{lang}/{lang}_held_out_stats.json

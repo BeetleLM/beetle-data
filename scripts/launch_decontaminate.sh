@@ -10,7 +10,7 @@
 #   sbatch scripts/launch_decontaminate.sh
 #
 # Environment variables:
-#   OUTPUT_DIR    Base output directory (default: /mnt/ssd-3/beetle-data)
+#   OUTPUT_DIR    Base output directory (default: ./beetle-data-output)
 #   PROJECT_ROOT  PHD project root (default: /path/to/PHD)
 #   HF_USER       HuggingFace org (default: Beetle-Data)
 #   NUM_WORKERS   CPU workers per stage (default: 24)
@@ -31,7 +31,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 BEETLE_DATA="$(cd "$SCRIPT_DIR/.." && pwd)"
 PROJECT_ROOT="${PROJECT_ROOT:-$(cd "$BEETLE_DATA/.." && pwd)}"
-OUTPUT_DIR="${OUTPUT_DIR:-/mnt/ssd-3/beetle-data}"
+OUTPUT_DIR="${OUTPUT_DIR:-$PWD/beetle-data-output}"
 INDEX_PATH="${OUTPUT_DIR}/benchmark_13gram.pkl"
 HF_USER="${HF_USER:-Beetle-Data}"
 NUM_WORKERS="${NUM_WORKERS:-24}"

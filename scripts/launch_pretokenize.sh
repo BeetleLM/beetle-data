@@ -42,7 +42,7 @@ mkdir -p logs
 cd "$BEETLE_DATA"
 source venvs/demo/bin/activate 2>/dev/null || true
 
-export HF_HOME="${HF_HOME:-/scratch/.cache/huggingface}"
+export HF_HOME="${HF_HOME:-$HOME/.cache/huggingface}"
 export TOKENIZERS_PARALLELISM=true
 
 # ── Stage 3: Pretokenize ───────────────────────────────────────────────────

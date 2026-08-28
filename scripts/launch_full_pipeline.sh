@@ -17,7 +17,7 @@
 #
 # Stage 1 (benchmark index) is built once by whichever node runs first.
 # All subsequent nodes skip Stage 1 if the index file already exists.
-# Requires a shared filesystem (e.g. /mnt/ssd-3) so all nodes see the index.
+# Requires a shared filesystem (set OUTPUT_DIR to its mount) so all nodes see the index.
 #
 # Storage-optimized: processes languages one at a time, uploads each Arrow
 # dataset to HuggingFace, then deletes local files. Peak disk: ~320 GB/node.

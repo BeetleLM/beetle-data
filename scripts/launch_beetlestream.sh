@@ -25,7 +25,7 @@
 #
 # Requires:
 #   - 8 A100-80GB GPUs per node
-#   - ~4 TB disk on shared SSD (e.g., /mnt/ssd-3)
+#   - ~4 TB disk on a shared SSD (set OUTPUT_DIR to its mount)
 #   - vLLM installed (pip install vllm)
 # ============================================================================
 

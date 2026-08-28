@@ -37,13 +37,12 @@
 #SBATCH --mail-type=FAIL
 #SBATCH --no-requeue
 #SBATCH -p ampere
-#SBATCH --chdir=/rds/user/sas245/hpc-work/beetle-data
-#SBATCH -o /rds/user/sas245/hpc-work/beetle-data/logs/stream_missing_28b/zh-sl2-%j.out
-#SBATCH -e /rds/user/sas245/hpc-work/beetle-data/logs/stream_missing_28b/zh-sl2-%j.err
-# NOTE: --chdir / -o / -e use absolute /rds paths because /home/<crsid> is
-# read-only on Wilkes3 compute nodes, and SBATCH directives don't expand env
-# vars. Submit via scripts/submit_stream_missing_28b_sl2.sh to override these
-# with CRSid-agnostic ${HPC_WORK} paths.
+#SBATCH -o logs/stream_missing_28b/zh-sl2-%j.out
+#SBATCH -e logs/stream_missing_28b/zh-sl2-%j.err
+# NOTE: -o / -e are RELATIVE to the submit dir (SLURM_SUBMIT_DIR). Create the
+# logs dir before submitting, or submit from a writable work dir. --chdir is
+# omitted so SLURM uses the submit dir; the script also self-locates a writable
+# beetle-data dir at runtime (see below). Override with HPC_WORK if needed.
 
 set -euo pipefail
 

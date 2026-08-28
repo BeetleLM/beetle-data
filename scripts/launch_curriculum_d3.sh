@@ -31,7 +31,7 @@
 #
 # Usage:
 #   bash scripts/launch_curriculum_d3.sh --lang fr de es zh ja
-#   OUTPUT_DIR=/mnt/ssd-3/beetle-data bash scripts/launch_curriculum_d3.sh --lang fr de es zh ja
+#   OUTPUT_DIR=./beetle-data-output bash scripts/launch_curriculum_d3.sh --lang fr de es zh ja
 #
 # Environment:
 #   OUTPUT_DIR  Base output directory (default: pipeline_output)

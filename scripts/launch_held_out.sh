@@ -16,7 +16,7 @@
 #   N_DOCS=50000 bash scripts/launch_held_out.sh
 #
 #   # Custom output directory
-#   OUTPUT_DIR=/mnt/ssd-3/beetle-data bash scripts/launch_held_out.sh
+#   OUTPUT_DIR=./beetle-data-output bash scripts/launch_held_out.sh
 #
 # Output: pipeline_output/held_out/{lang}/*.parquet
 #         pipeline_output/held_out/{lang}/{lang}_held_out_stats.json
