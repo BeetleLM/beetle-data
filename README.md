@@ -1,6 +1,13 @@
 # beetle-data
 
-A bilingual **data-preparation pipeline** for small language models: stream raw multilingual corpora (FineWeb-Edu / FineWeb-2 / CulturaX), decontaminate against evaluation benchmarks, score and filter, train BPE tokenizers, and pretokenize into Arrow/Parquet shards ready for training. It ships the full production code **and** a minimal, offline, reproducible path so you can install it and run the whole flow end to end on a tiny bundled corpus in seconds — then scale the same steps up to billions of tokens.
+**A bilingual data-preparation pipeline for small language models — run the whole flow end to end on a bundled corpus in seconds, then scale the same steps up to billions of tokens.**
+
+`beetle-data` is the data component of the [Beetle](https://beetlelm.github.io) project.
+It streams raw multilingual corpora (FineWeb-Edu / FineWeb-2 / CulturaX), decontaminates
+against evaluation benchmarks, scores and filters, trains BPE tokenizers, and pretokenizes
+into Arrow/Parquet shards ready for training. It ships the full production code **and** a
+minimal, offline, reproducible path so you can install it and run the whole flow on a tiny
+bundled corpus, CPU-only, with zero downloads.
 
 - **Full pipeline** (`pipeline/`, `tok/`, `scripts/`, top-level scripts): streams and pretokenizes real corpora at scale, with static mode (3-stage: index → stream+decontaminate → pretokenize) and BeetleStream v2 curriculum mode (Stages A–D: teacher annotation, quality scoring, topic clustering, difficulty grading). Needs network + HF access, and GPUs for curriculum mode.
 - **Reproducible toy path** (`beetle_data` package + `beetle-data` CLI): the same four core steps — build corpus → train tokenizer → pretokenize → stats — on a bundled synthetic corpus, CPU-only, zero downloads. Start here.
@@ -14,7 +21,7 @@ pip install beetle-data
 or from source:
 
 ```bash
-git clone https://github.com/BeetleLM/beetle-data
+git clone https://github.com/beetlelm/beetle-data
 cd beetle-data
 pip install -e .                 # core pipeline (CPU, no GPU needed)
 pip install -e .[curriculum]     # + BeetleStream v2 GPU stack (torch, vLLM, FAISS)
@@ -152,12 +159,27 @@ pytest -q
 
 A GitHub Actions workflow that runs the toy pipeline and the test suite on Python 3.10–3.12 is provided in [`ci/ci.yml`](ci/ci.yml); see [`ci/README.md`](ci/README.md) to activate it.
 
+## Learn more
+
+- **Tutorial:** [beetle-data walkthrough](https://beetlelm.github.io/docs.html#beetle-data) on the project docs.
+- **Models & Data:** https://beetlelm.github.io/models.html
+- **Project home:** https://beetlelm.github.io
+- **Framework overview:** https://beetlelm.github.io/framework.html
+- **Paper:** *Beetle: A Bilingual Model Suite for Modelling Second-Language Processing* (EMNLP 2026) — https://arxiv.org/abs/2609.22633
+
+## Part of the Beetle ecosystem
+
+- **[beetlelm](https://github.com/beetlelm/beetlelm)** — core training framework.
+- **[beetle-data](https://github.com/beetlelm/beetle-data)** (this repo) — bilingual data-preparation pipeline.
+- **[beetle-analyze](https://github.com/beetlelm/beetle-analyze)** — evaluation and interpretability analysis toolkit.
+- **[beetle-explorer](https://github.com/beetlelm/beetle-explorer)** — no-code Colab model explorer.
+
 ## Citation / DOI
 
 If you use beetle-data, please cite it using the metadata in [`CITATION.cff`](CITATION.cff).
 
 A `.zenodo.json` is included so the maintainer can mint a DOI: connect the
-`BeetleLM/beetle-data` GitHub repo on [Zenodo](https://zenodo.org), then publish
+`beetlelm/beetle-data` GitHub repo on [Zenodo](https://zenodo.org), then publish
 a GitHub release — Zenodo archives the release and issues a DOI automatically.
 Add the DOI badge here once minted.
 
