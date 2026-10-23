@@ -1,188 +1,186 @@
-# beetle-data
+# 🪲 **Beetle Data**
 
-**A bilingual data-preparation pipeline for small language models — run the whole flow end to end on a bundled corpus in seconds, then scale the same steps up to billions of tokens.**
+Beetle Data is the data-preparation pipeline behind the Beetle suite of small bilingual language models—it builds and streams corpora, trains tokenisers with equal-compression sampling, decontaminates against evaluation benchmarks, and pretokenises everything into shards in the exact order the model sees them, so every corpus and tokeniser in the suite is fully reproducible.
 
-`beetle-data` is the data component of the [Beetle](https://beetlelm.github.io) project.
-It streams raw multilingual corpora (FineWeb-Edu / FineWeb-2 / CulturaX), decontaminates
-against evaluation benchmarks, scores and filters, trains BPE tokenizers, and pretokenizes
-into Arrow/Parquet shards ready for training. It ships the full production code **and** a
-minimal, offline, reproducible path so you can install it and run the whole flow on a tiny
-bundled corpus, CPU-only, with zero downloads.
+The **corpora and tokenisers** it produces are published on our [Hugging Face organization](https://huggingface.co/Beetle-Data), and the companion libraries—[**beetle-analyze**](https://github.com/beetlelm/beetle-analyze) for evaluation and interpretability and [**beetle-explorer**](https://github.com/beetlelm/beetle-explorer) for no-code exploration—cover the rest of the workflow.
 
-- **Full pipeline** (`pipeline/`, `tok/`, `scripts/`, top-level scripts): streams and pretokenizes real corpora at scale, with static mode (3-stage: index → stream+decontaminate → pretokenize) and BeetleStream v2 curriculum mode (Stages A–D: teacher annotation, quality scoring, topic clustering, difficulty grading). Needs network + HF access, and GPUs for curriculum mode.
-- **Reproducible toy path** (`beetle_data` package + `beetle-data` CLI): the same four core steps — build corpus → train tokenizer → pretokenize → stats — on a bundled synthetic corpus, CPU-only, zero downloads. Start here.
+> For a **detailed run-through**, check out the **full tutorial** on our website at [beetlelm.github.io/docs.html#beetle-data](https://beetlelm.github.io/docs.html#beetle-data).
 
-## Install
+---
 
-```bash
-pip install beetle-data
-```
+## **Key Features**
 
-or from source:
+1. **Equal-Compression Tokeniser Training**  
+   - Trains **BPE**, **Unigram**, and **SuperBPE** tokenisers on top of Hugging Face `tokenizers`  
+   - Uses **equal-compression sampling** so each language has the same compression rate and every sequence carries roughly the same information per language  
+   - Produces a **shared bilingual vocabulary of 50,304 tokens** (≈50K) across L1 and English
 
-```bash
-git clone https://github.com/beetlelm/beetle-data
-cd beetle-data
-pip install -e .                 # core pipeline (CPU, no GPU needed)
-pip install -e .[curriculum]     # + BeetleStream v2 GPU stack (torch, vLLM, FAISS)
-```
+2. **Human-Scale and Web-Scale Corpora**  
+   - **Human-scale:** [BabyBabelLM](https://huggingface.co/Beetle-Data) (~100M tokens, child-oriented and developmentally plausible) for the human-scale models  
+   - **Web-scale:** [FineWeb-2](https://huggingface.co/datasets/HuggingFaceFW/fineweb-2) for L1 and [FineWeb-Edu](https://huggingface.co/datasets/HuggingFaceFW/fineweb-edu) for English, scaling to **100M / 2B / 24B** tokens
 
-The core install (datasets, tokenizers, transformers, pyarrow, scikit-learn, …) is CPU-only and needs no GPU. The heavy curriculum-mode dependencies (torch, vLLM, faiss-gpu, …) are an opt-in extra so the base install stays reliable.
+3. **Benchmark Decontamination**  
+   - Removes eval-set contamination via **13-gram overlap detection** against the **19 evaluation datasets** used by the suite  
+   - Preserves document ordering so decontamination stays reproducible and auditable
 
-## Quickstart (one command)
+4. **Pretokenised in the Order the Model Sees**  
+   - Data is released **already tokenised, in the order seen during training**  
+   - Enables faithful **replicability** and **memorisation** studies on the exact token stream
 
-```bash
-beetle-data run --out-dir beetle_out
-```
+5. **Scales from a Bundled Toy Corpus to Billions of Tokens**  
+   - The production pipeline streams **~28B tokens per language** toward a **24B-token training budget** split across L1 and English  
+   - A minimal, offline, zero-download toy path runs the same four steps on a bundled synthetic corpus
 
-This runs the full pipeline on the bundled toy corpus (Spanish + English, synthetic) with **zero external downloads** and writes:
+6. **Research Ready**  
+   - Minimal, well-documented code suitable for **forking and tailoring**  
+   - Deterministic toy artifacts with a committed baseline for verification  
+   - Works seamlessly with [beetle-analyze](https://github.com/beetlelm/beetle-analyze) for downstream evaluation
 
-- `beetle_out/tokenizer.json` — the trained BPE tokenizer
-- `beetle_out/pretokenized/es-en_train_0000.parquet` — the tokenized sample (Arrow/Parquet, one `input_ids` column of `seq_len`-length blocks)
-- `beetle_out/stats.json` — token/block/vocab statistics
+---
 
-### Reproduce the headline toy artifact
+## **Resources**
 
-With the default config you should see exactly:
+- **Tokenised Corpora & Tokenisers** (BabyBabelLM, FineWeb-2 / FineWeb-Edu derivatives), published on [Hugging Face](https://huggingface.co/Beetle-Data)
+- **Shared Bilingual Vocabulary** of 50,304 tokens trained with equal-compression sampling
+- **Decontaminated Streams** with 13-gram overlap removal against 19 evaluation datasets
+- **Pretokenised Shards** released in the order seen by the model, for replicability and memorisation studies
 
-| metric | value |
-|---|---|
-| tokenizer vocab size | 468 |
-| total tokens | 9621 |
-| L1 (es) / L2 (en) tokens | 4899 / 4722 |
-| blocks (`seq_len`=128) | 75 |
-| shards | 1 |
+---
 
-These numbers are deterministic. Verify your install by diffing against the committed baseline:
+## **Core Components**
 
-```bash
-diff <(python -c "import json;s=json.load(open('beetle_out/stats.json'));print(s['total_tokens'],s['num_blocks'],s['vocab_size'])") \
-     <(python -c "import json;s=json.load(open('baselines/toy_stats.json'));print(s['total_tokens'],s['num_blocks'],s['vocab_size'])")
-```
+- **Tokeniser Trainers** (`tok/`, `hf_bilingual_tok.py`)  
+  - Per-language and multilingual BPE / Unigram / SuperBPE trainers on Hugging Face `tokenizers`  
+  - Equal-compression sampling for a shared bilingual vocabulary (50,304 tokens)  
+  - Trains and pushes tokenisers to the Hub
 
-> The tokenizer vocab is 468, not the requested 8000: the tiny toy corpus has fewer than 8000 learnable BPE merges, so training stops early. That is expected at toy scale — on a real corpus the vocab reaches the ceiling.
+- **Production Pipeline** (`pipeline/`)  
+  - `run_pipeline.py` — orchestrates the static three-stage flow: benchmark index → stream + decontaminate → pretokenize  
+  - `decontaminate_stream.py` — streams FineWeb-Edu / FineWeb-2 and removes 13-gram benchmark overlaps  
+  - `score_and_index.py`, `heuristic_filters.py` — quality scoring and filtering  
+  - `pretokenize_arrow.py`, `pretokenize_streaming.py`, `pretokenize_babybabel.py` — pretokenisation into Arrow/Parquet shards  
+  - BeetleStream v2 curriculum stages (teacher annotation, clustering, difficulty grading) via the `curriculum` extra
 
-### Change a variable and produce your own
+- **Reproducible Toy Package** (`src/beetle_data/`)  
+  - `corpus.py` · `tokenizer.py` · `pretokenize.py` · `stats.py` — the same four steps, offline, on a bundled synthetic corpus  
+  - Installable `beetle-data` CLI with `run`, `build-corpus`, `train-tokenizer`, `pretokenize`, and `stats` subcommands
 
-Shrink the vocabulary and shift the language mix to 70% L1, with shorter blocks:
+- **Config-Driven Setup** (`configs/`)  
+  - YAML configs for the real FineWeb experiments and the toy runs  
+  - Straightforward to extend or modify
 
-```bash
-beetle-data run --l1 es --vocab-size 2000 --l1-ratio 0.7 --seq-len 64 --out-dir beetle_out_v2
-```
+---
 
-or edit `configs/toy_bilingual.yaml` and pass `--config`. Compare `beetle_out_v2/stats.json` to the baseline to see the effect.
+## **Quick Start**
 
-## Pipeline steps as separate commands
+1. **Install**
 
-```bash
-beetle-data build-corpus     --l1 es --out corpus.txt          # interleave L1 + EN into a tagged corpus
-beetle-data train-tokenizer  --corpus corpus.txt --out tok.json --vocab-size 8000
-beetle-data pretokenize      --tokenizer tok.json --corpus corpus.txt --out-dir shards --seq-len 128
-beetle-data stats            shards                            # summarize a shard directory
-```
+   ```bash
+   pip install beetle-data
+   ```
 
-Every command falls back to the bundled toy corpus when `--corpus` / `--data-dir` is omitted. Point `--data-dir` at a folder of `<lang>.txt` files to use your own data.
+   or install the latest from GitHub (always works):
 
-## Python API
+   ```bash
+   pip install git+https://github.com/beetlelm/beetle-data.git
+   ```
 
-```python
-from beetle_data import iter_bilingual, train_tokenizer, pretokenize, corpus_stats
+   or from source, for development and the full pipeline:
 
-tagged = list(iter_bilingual("es", "en"))          # [(text, "L1"|"L2"), ...]
-tok = train_tokenizer((t for t, _ in tagged), vocab_size=8000)
-stats = pretokenize(tagged, tok, out_dir="pretokenized", seq_len=128, lang="es-en")
-print(stats["total_tokens"], stats["num_blocks"])
-```
+   ```bash
+   git clone https://github.com/beetlelm/beetle-data
+   cd beetle-data
+   pip install -e .                 # core pipeline (CPU, no GPU needed)
+   pip install -e ".[curriculum]"   # + BeetleStream v2 GPU stack (torch, vLLM, FAISS)
+   ```
 
-See `notebooks/quickstart.ipynb` for the full walkthrough including inspecting and decoding the tokenized output.
+   The core install (datasets, tokenizers, transformers, pyarrow, scikit-learn, …) needs no GPU. The heavy curriculum-mode dependencies are an opt-in extra so the base install stays reliable.
 
-## The full pipeline (real scale)
+2. **Run the pipeline**
 
-The production code streams raw corpora from Hugging Face and pretokenizes at billion-token scale. It is run as scripts (set `HF_TOKEN` in your environment first — no credentials are stored in the repo). Configure token budgets and datasets in `pipeline/config.py`, then:
+   The quickest way to see the whole flow—build corpus → train tokeniser → pretokenize → stats—is the bundled toy corpus (synthetic Spanish + English, zero downloads):
 
-```bash
-# Static mode (3 stages): benchmark index -> stream + 13-gram decontaminate -> pretokenize
-python pipeline/run_pipeline.py                 # orchestrates the full static pipeline
-bash   scripts/launch_full_pipeline.sh          # cluster launcher variant
+   ```bash
+   beetle-data run --out-dir beetle_out
+   ```
 
-# Tokenizers: train a bilingual/monolingual BPE tokenizer and push to the Hub
-python tok/mono-train-tok.py
-python hf_bilingual_tok.py
+   Or run the steps individually:
 
-# Standalone streaming + pretokenization
-python pretokenize.py --lang_l1 es
-python culturax-fineweb.py
-```
+   ```bash
+   beetle-data build-corpus     --l1 es --out corpus.txt
+   beetle-data train-tokenizer  --corpus corpus.txt --out tok.json --vocab-size 8000
+   beetle-data pretokenize      --tokenizer tok.json --corpus corpus.txt --out-dir shards --seq-len 128
+   beetle-data stats            shards
+   ```
 
-Key modules:
+   At real scale, the production pipeline streams raw corpora from Hugging Face (set `HF_TOKEN` first) and pretokenises at billion-token scale:
 
-- `pipeline/benchmark_index.py`, `pipeline/decontaminate_stream.py` — 13-gram benchmark-contamination removal across 19 benchmarks (BLiMP, FLORES-200, XNLI, UD, …).
-- `pipeline/heuristic_filters.py`, `pipeline/feature_transform.py`, `pipeline/score_and_index.py`, `pipeline/student_model.py`, `pipeline/teacher_annotate.py` — quality scoring and BeetleStream v2 curriculum stages.
-- `pipeline/pretokenize_arrow.py`, `pipeline/pretokenize_streaming.py`, `pipeline/pretokenize_babybabel.py` — pretokenization into Arrow/Parquet shards.
-- `tok/*.py` — per-language and multilingual tokenizer trainers.
-- `data/`, `stream/` — decontamination and streaming helpers; `scripts/` — cluster launchers and verification utilities.
-- `configs/fineweb_*.yaml`, `configs/beetlestream_curriculum.yaml` — real experiment configs.
+   ```bash
+   # Static mode (3 stages): benchmark index -> stream + 13-gram decontaminate -> pretokenize
+   python -m pipeline.run_pipeline --lang pl --project-root /path/to/PHD
 
-Curriculum mode (Stages A–D) needs the GPU stack from `pip install -e .[curriculum]` (torch, vLLM, faiss-gpu).
+   # Train a bilingual tokeniser and push it to the Hub
+   python hf_bilingual_tok.py
+   ```
 
-## Compute requirements
+3. **Inspect the output**
 
-- **Toy path:** CPU only, a couple of seconds, a few MB of RAM — no GPU, no network.
-- **Full static pipeline:** CPU + network (HF streaming); memory scales with the token budget and shard size set in `pipeline/config.py`.
-- **Curriculum mode:** GPU(s) for teacher annotation (vLLM) and FAISS k-means clustering.
+   The toy run writes a trained tokeniser, pretokenised Arrow/Parquet shards, and a `stats.json`:
 
-## Project layout
+   ```bash
+   beetle-data stats beetle_out/pretokenized
+   ```
 
-```
-beetle-data/
-├── src/beetle_data/          # installable package: the reproducible toy CLI/API
-│   ├── config.py  corpus.py  tokenizer.py  pretokenize.py  stats.py  cli.py
-│   └── data/toy/             # tiny synthetic es/en corpus (bundled)
-├── pipeline/                 # full production pipeline (static + curriculum stages)
-├── tok/                      # tokenizer training scripts (per-language & multilingual)
-├── scripts/                  # cluster launchers, preflight & verification utilities
-├── data/  stream/            # decontamination & streaming helpers
-├── configs/                  # experiment configs (fineweb_*, beetlestream_*) + toy configs
-├── culturax-fineweb.py  hf_bilingual_tok.py  pretokenize.py  stream_strict_small.py
-├── baselines/toy_stats.json  # expected stats for the default toy run
-├── tests/                    # fast CPU smoke tests
-├── notebooks/quickstart.ipynb
-└── ci/ci.yml                 # GitHub Actions workflow (see ci/README.md to enable)
-```
+   The default run is deterministic, so you can verify your install against the committed baseline:
 
-## Development
+   ```bash
+   diff <(python -c "import json;s=json.load(open('beetle_out/stats.json'));print(s['total_tokens'],s['num_blocks'],s['vocab_size'])") \
+        <(python -c "import json;s=json.load(open('baselines/toy_stats.json'));print(s['total_tokens'],s['num_blocks'],s['vocab_size'])")
+   ```
 
-```bash
-pip install -e .[dev]
-pytest -q
-```
+   See `notebooks/quickstart.ipynb` for the full walkthrough, including decoding the tokenised output.
 
-A GitHub Actions workflow that runs the toy pipeline and the test suite on Python 3.10–3.12 is provided in [`ci/ci.yml`](ci/ci.yml); see [`ci/README.md`](ci/README.md) to activate it.
+---
 
-## Learn more
+## **Repository Structure**
 
-- **Tutorial:** [beetle-data walkthrough](https://beetlelm.github.io/docs.html#beetle-data) on the project docs.
-- **Models & Data:** https://beetlelm.github.io/models.html
-- **Project home:** https://beetlelm.github.io
-- **Framework overview:** https://beetlelm.github.io/framework.html
-- **Paper:** *Beetle: A Bilingual Model Suite for Modelling Second-Language Processing* (EMNLP 2026) — https://arxiv.org/abs/2609.22633
+- **`src/beetle_data/`**  
+  - Installable package: the reproducible, offline toy CLI and Python API  
+  - `corpus.py`, `tokenizer.py`, `pretokenize.py`, `stats.py`, `cli.py` and a bundled synthetic `es`/`en` corpus under `data/toy/`
 
-## Part of the Beetle ecosystem
+- **`pipeline/`**  
+  - Full production pipeline  
+  - `run_pipeline.py` orchestrator, `decontaminate_stream.py` (13-gram decontamination), `score_and_index.py` / `heuristic_filters.py` (scoring + filtering), `pretokenize_arrow.py` and friends (Arrow/Parquet pretokenisation), and the BeetleStream v2 curriculum stages
 
-- **[beetlelm](https://github.com/beetlelm/beetlelm)** — core training framework.
+- **`tok/`**  
+  - Per-language and multilingual tokeniser trainers (BPE / Unigram / SuperBPE) with equal-compression sampling
+
+- **`configs/`**  
+  - YAML experiment configs: `fineweb_*` for the real runs, `beetlestream_curriculum.yaml` for curriculum mode, and `toy_*` for the bundled path
+
+- **`scripts/`**  
+  - Cluster launchers, preflight checks, and output verification utilities
+
+- **`data/`, `stream/`**  
+  - Decontamination and streaming helpers shared across the pipeline
+
+- **`baselines/toy_stats.json`**  
+  - Expected statistics for the default toy run, for install verification
+
+- **`notebooks/quickstart.ipynb`**  
+  - End-to-end walkthrough, including inspecting and decoding the tokenised output
+
+---
+
+## **Part of the Beetle ecosystem**
+
+- **[beetlelm](https://github.com/beetlelm/beetlelm)** — core training framework for the Beetle model suite.
 - **[beetle-data](https://github.com/beetlelm/beetle-data)** (this repo) — bilingual data-preparation pipeline.
 - **[beetle-analyze](https://github.com/beetlelm/beetle-analyze)** — evaluation and interpretability analysis toolkit.
 - **[beetle-explorer](https://github.com/beetlelm/beetle-explorer)** — no-code Colab model explorer.
 
-## Citation / DOI
+Learn more on the project website at [beetlelm.github.io](https://beetlelm.github.io), browse the published data on [Hugging Face](https://huggingface.co/Beetle-Data), or read the paper: *Beetle: A Bilingual Model Suite for Modelling Second-Language Processing* — [arxiv.org/abs/2609.22633](https://arxiv.org/abs/2609.22633).
 
-If you use beetle-data, please cite it using the metadata in [`CITATION.cff`](CITATION.cff).
+Beetle Data is open-source under the [Apache License 2.0](LICENSE).
 
-A `.zenodo.json` is included so the maintainer can mint a DOI: connect the
-`beetlelm/beetle-data` GitHub repo on [Zenodo](https://zenodo.org), then publish
-a GitHub release — Zenodo archives the release and issues a DOI automatically.
-Add the DOI badge here once minted.
-
-## License
-
-Apache-2.0 — see [`LICENSE`](LICENSE). Author: Suchir Salhan.
+**Happy Preparing!** For more information and tutorials, visit our website at [beetlelm.github.io](https://beetlelm.github.io).
